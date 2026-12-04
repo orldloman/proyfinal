@@ -1,0 +1,128 @@
+\documentclass[a4paper,runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{xcolor}
+\begin{document}
+\title{Evoluci\'on temporal y estabilidad de temas en la literatura cient\'ifica sobre Procesamiento de Lenguaje Natural (2020--2026): comparaci\'on de LDA, NMF y BERTopic}
+\titlerunning{Evoluci\'on temporal de temas en PLN}
+\author{Luis Alfonso Cruz Flores \and \'{A}ngel Sebasti\'an Sierra Oropeza \and Orlando Lom\'an C\'ordova}
+\authorrunning{Cruz Flores et al.}
+\institute{Instituto Polit\'ecnico Nacional, Unidad Profesional Interdisciplinaria de Ingenier\'ia Campus Tlaxcala, Tlaxcala, M\'exico\\
+\email{Procesamiento de Lenguaje Natural -- Docente: Ricardo Ramos Aguilar}}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\textbf{BORRADOR DE TRABAJO -- NO ENTREGAR COMO ART\'ICULO FINAL.}\\
+El corpus de OpenAlex/arXiv, la ejecuci\'on experimental, la auditor\'ia humana y los resultados cuantitativos a\'un deben incorporarse. Las celdas marcadas PENDIENTE no son datos.}}
+\end{center}
+
+\begin{abstract}
+El crecimiento de la literatura sobre Procesamiento de Lenguaje Natural (PLN) dificulta reconocer de manera sistem\'atica qu\'e l\'ineas tem\'aticas aumentan su presencia y c\'omo cambia su vocabulario. Este trabajo propone comparar tres enfoques de modelado de t\'opicos --Latent Dirichlet Allocation (LDA), Non-negative Matrix Factorization (NMF) y BERTopic-- sobre t\'itulos y res\'umenes publicados entre el 1 de enero de 2020 y el 24 de noviembre de 2026. Los metadatos se recuperar\'an desde OpenAlex y arXiv, se deduplicar\'an por DOI, identificador y t\'itulo normalizado, y se dividir\'an por a\~no en conjuntos de entrenamiento, validaci\'on y prueba. LDA se establece como baseline; NMF y BERTopic son alternativas. BERTopic se complementar\'a con representaciones anuales mediante \texttt{topics\_over\_time}. La evaluaci\'on contempla coherencia Cv y NPMI, estabilidad entre cinco semillas mediante Jaccard y emparejamiento h\'ungaro, frecuencia relativa anual y revisi\'on humana de asignaciones dudosas. \textbf{Resultado cuantitativo: PENDIENTE de ejecutar el pipeline y completar la revisi\'on humana.} No se presupone que un modelo sea superior; las conclusiones se limitar\'an al corpus efectivamente recuperado y documentado.
+\keywords{Procesamiento de Lenguaje Natural \and Modelado de t\'opicos \and BERTopic \and LDA \and NMF \and Evoluci\'on temporal}
+\end{abstract}
+
+\section{Introducci\'on}
+La producci\'on cient\'ifica en PLN est\'a distribuida entre revistas, congresos y repositorios de preprints. El volumen y la heterogeneidad del material dificultan detectar temas que aparecen, crecen o modifican su vocabulario. El modelado de t\'opicos permite resumir colecciones no etiquetadas, aunque sus resultados dependen de la representaci\'on textual, los hiperpar\'ametros y la inicializaci\'on.
+
+LDA modela cada documento como una mezcla de t\'opicos y cada t\'opico como una distribuci\'on sobre palabras \cite{blei2003latent}. Los modelos din\'amicos extienden esta idea para representar cambios en las distribuciones a trav\'es del tiempo \cite{blei2006dynamic}. BERTopic combina embeddings contextuales, agrupamiento y c-TF-IDF para construir representaciones de t\'opicos \cite{grootendorst2022bertopic}. Sin embargo, las mejoras en coherencia autom\'atica no equivalen necesariamente a una mejor interpretaci\'on humana \cite{hoyle2021coherence}; adem\'as, la coherencia y la estabilidad deben analizarse como dimensiones distintas \cite{marani2024stability}.
+
+\subsection{Problema y pregunta}
+La pregunta de investigaci\'on es: \textit{\'En qu\'e medida BERTopic, complementado con representaciones temporales por a\~no, identifica temas de investigaci\'on en la literatura de PLN con coherencia, estabilidad entre semillas e interpretabilidad comparables o superiores a LDA y NMF, y qu\'e temas muestran un aumento de frecuencia relativa entre 2020 y 2025?}
+
+\subsection{Contribuciones previstas}
+\begin{enumerate}
+\item Un corpus reproducible de metadata y res\'umenes de PLN para 2020--2026, con ficha de datos, criterios de inclusi\'on y manifiesto de extracci\'on.
+\item Una comparaci\'on de LDA, NMF y BERTopic bajo una partici\'on com\'un y cinco semillas, con coherencia y estabilidad.
+\item Un an\'alisis anual de frecuencia relativa y vocabulario temporal de BERTopic, con 2026 tratado como a\~no parcial.
+\item Una auditor\'ia humana de asignaciones dudosas y de interpretabilidad, junto con un pipeline que regenera las tablas y figuras.
+\end{enumerate}
+
+\section{Trabajos relacionados}
+La Tabla~\ref{tab:related} resume trabajos que fundamentan la elecci\'on de modelos, m\'etricas y an\'alisis temporal.
+\begin{table}[!htbp]
+\caption{Trabajos relacionados y su aportación al diseño experimental.}\label{tab:related}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{p{2.45cm}p{4.5cm}p{4.5cm}}
+\toprule
+Trabajo & Aportación principal & Relación con este estudio \\
+\midrule
+Blei et al. (2003) \cite{blei2003latent} & LDA modela documentos como mezclas de tópicos & Fundamenta el baseline probabilístico \\
+Blei y Lafferty (2006) \cite{blei2006dynamic} & Modela la evolución temporal de distribuciones temáticas & Marco clásico para el análisis temporal \\
+Röder et al. (2015) \cite{roder2015coherence} & Compara medidas automáticas de coherencia & Base para Cv y NPMI \\
+Bianchi et al. (2021) \cite{bianchi2021pretraining} & Embeddings contextuales pueden mejorar la coherencia & Motiva comparar una representación semántica \\
+Hoyle et al. (2021) \cite{hoyle2021coherence} & La coherencia automática puede discrepar del juicio humano & Justifica revisión humana de tópicos \\
+Grootendorst (2022) \cite{grootendorst2022bertopic} & BERTopic combina embeddings, clustering y c-TF-IDF & Define el método contextual propuesto \\
+Meaney et al. (2023) \cite{meaney2023quality} & Índices distintos pueden favorecer modelos distintos & Motiva reportar más de una métrica \\
+Marani y Baumer (2024) \cite{marani2024stability} & Revisa medidas de estabilidad en modelado de tópicos & Fundamenta estabilidad entre semillas \\
+Zhang et al. (2024) \cite{zhang2024heatcurve} & Estudia etapas temporales de palabras clave científicas & Apoya el análisis de evolución temática \\
+Muthusami et al. (2024) \cite{muthusami2024evaluation} & Compara técnicas en textos cortos de varios dominios & Considera efectos del dominio y longitud \\
+Koltcov et al. (2024) \cite{koltcov2024neural} & Analiza estabilidad, coherencia y número de tópicos & Apoya estabilidad y sensibilidad \\
+Guillén-Pacho et al. (2025) \cite{guillenpacho2025dynamic} & Compara DTM, DETM y BERTopic en literatura científica & Referente cercano; aquí se estudia literatura de PLN \\
+Raman et al. (2024) \cite{raman2024ai} & Aplica BERTopic a una revisión de aplicaciones de IA & Ejemplo bibliométrico con BERTopic \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los trabajos muestran que los embeddings pueden aportar representaciones sem\'anticas, pero no eliminan la necesidad de validaci\'on. La evaluaci\'on de modelos puede variar seg\'un la m\'etrica seleccionada, y la estabilidad entre ejecuciones requiere emparejar t\'opicos equivalentes. En literatura cient\'ifica, se han comparado m\'etodos temporales y BERTopic sobre un corpus tem\'atico espec\'ifico \cite{guillenpacho2025dynamic}; tambi\'en se ha aplicado BERTopic a revisiones bibliom\'etricas de IA \cite{raman2024ai}. Koltcov et al. examinan conjuntamente estabilidad, coherencia y selecci\'on del n\'umero de t\'opicos en modelos con componentes neuronales \cite{koltcov2024neural}; Muthusami et al. comparan t\'ecnicas de modelado en textos cortos y dominios diversos \cite{muthusami2024evaluation}. Para estudiar la evoluci\'on tem\'atica, Zhang et al. proponen una curva de calor que caracteriza etapas de la distribuci\'on temporal de palabras clave cient\'ificas \cite{zhang2024heatcurve}. Estos antecedentes refuerzan la necesidad de analizar por separado la calidad de los t\'opicos, su estabilidad y su cambio temporal. La brecha operativa de este trabajo consiste en integrar recuperaci\'on multi-fuente, comparaci\'on LDA/NMF/BERTopic, estabilidad multi-semilla y evoluci\'on anual sobre una colecci\'on delimitada de publicaciones de PLN.
+
+\section{Materiales y metodolog\'ia}
+\subsection{Fuentes y corpus}
+Se utilizar\'an OpenAlex Works API como fuente principal y arXiv API como fuente complementaria, con una consulta centrada en la categor\'ia \texttt{cs.CL}. El periodo ser\'a 2020-01-01 a 2026-11-24. Se recuperar\'an t\'itulo, resumen, fecha, autores, DOI o identificador, fuente y URL. OpenAlex representa los res\'umenes mediante un \texttt{abstract\_inverted\_index}; el texto se reconstruye ordenando las posiciones de los tokens.
+
+Se exigir\'a t\'itulo y resumen de al menos 30 palabras. La deduplicaci\'on se realizar\'a mediante DOI normalizado, ID arXiv y, como alternativa, t\'itulo normalizado junto con a\~no. El corpus principal se restringir\'a al ingl\'es para mantener comparables las representaciones l\'exicas y el embedding seleccionado; se conservar\'a y reportar\'a la distribuci\'on de idiomas detectada. Los 100 registros de H1 son un piloto, no el universo. El corpus principal tendr\'a como objetivo hasta 150 registros por a\~no; se reportar\'a la cantidad realmente recuperada.
+
+\subsection{Preprocesamiento y particiones}
+Se normalizar\'a Unicode, se eliminar\'an URLs y espacios an\'omalos, se tokenizar\'a y se eliminar\'an stopwords generales y una lista controlada de expresiones acad\'emicas frecuentes. Se conservar\'an acr\'onimos y t\'erminos t\'ecnicos. El mismo tokenizador se aplicar\'a a LDA, NMF, BERTopic y al c\'alculo de coherencia; los embeddings de BERTopic se calcular\'an sobre el texto normalizado original. Se usar\'an unigramas en las representaciones l\'exicas para permitir una evaluaci\'on com\'un de coherencia.
+
+Los documentos se particionar\'an por a\~no con semilla 2026: 70\% train, 15\% validation y 15\% test. Se verificar\'a que no existan identificadores compartidos. Cada modelo se ajustar\'a en train; validation se usar\'a para sensibilidad. El test se reservar\'a para una evaluaci\'on final de una sola ejecuci\'on despu\'es de congelar las decisiones.
+
+\subsection{Modelos}
+LDA se ajustar\'a con K=10 y bolsa de palabras; NMF usar\'a TF-IDF y K=10. BERTopic utilizar\'a el modelo \url{sentence-transformers/all-MiniLM-L6-v2}, UMAP y HDBSCAN, seguido de c-TF-IDF. La sensibilidad se evaluar\'a en validation con K=8, 10 y 12 para LDA/NMF y \texttt{min\_topic\_size}=5, 10 y 15 para BERTopic.
+
+Se repetir\'a el ajuste con cinco semillas: 13, 21, 42, 87 y 2026. Las corridas utilizar\'an el mismo corpus y partici\'on. El componente temporal de BERTopic se calcular\'a con \texttt{topics\_over\_time}; este procedimiento obtiene representaciones de palabras para periodos sobre los t\'opicos globales ya descubiertos y no constituye por s\'i mismo un modelo independiente de clustering temporal.
+
+\section{Dise\~no experimental y m\'etricas}
+\subsection{Coherencia}
+Se calcular\'an Cv y NPMI mediante Gensim \cite{roder2015coherence}. Para cada t\'opico se usar\'an sus 15 t\'erminos principales presentes en el vocabulario de referencia. Se informar\'an resultados por semilla, media y desviaci\'on est\'andar. Las m\'etricas aproximan coocurrencia y no prueban interpretabilidad.
+
+\subsection{Estabilidad}
+Para cada par de corridas se representar\'a cada t\'opico por el conjunto de sus 15 t\'erminos principales. Se calcular\'a similitud Jaccard y se emparejar\'an t\'opicos uno-a-uno mediante el algoritmo h\'ungaro. La estabilidad agregada penalizar\'a los t\'opicos sin pareja, y se reportar\'an los emparejamientos, t\'opicos no emparejados y cantidad de t\'opicos por corrida.
+
+\subsection{Prueba estad\'istica}
+Dado que las corridas comparten corpus y partici\'on y est\'an apareadas por semilla, se aplicar\'a Friedman como contraste global y Wilcoxon de rangos con signo para comparaciones por pares, con correcci\'on de Holm. Se reportar\'an valores $p$ crudos y ajustados. Cinco semillas limitan la potencia estad\'istica; los valores $p$ se interpretar\'an junto con medias, desviaciones y diferencias por semilla.
+
+\subsection{Evoluci\'on temporal}
+La frecuencia relativa de un t\'opico $k$ en el a\~no $y$ se define como:
+\[
+ f_{k,y}=\frac{n(\text{documentos asignados a }k\text{ en }y)}{n(\text{documentos asignados a t\'opicos en }y)}.
+\]
+Los outliers de BERTopic se excluyen del denominador y su proporci\'on se reporta por a\~no. Si un t\'opico no recibe documentos en un a\~no de 2020--2025, su frecuencia se completa con cero y no se trata como dato faltante. Un t\'opico ser\'a candidato emergente si presenta pendiente positiva durante 2020--2025 y su frecuencia media en 2023--2025 excede la media de 2020--2022. La regla es exploratoria: no demuestra novedad, impacto ni importancia cient\'ifica. 2026 se tratar\'a como a\~no parcial y no entrar\'a en la pendiente principal.
+
+\subsection{Revisi\'on humana y errores}
+Dos integrantes revisar\'an independientemente las etiquetas y representaciones de los t\'opicos y registrar\'an una puntuaci\'on de interpretabilidad, comentarios y discrepancias. Se revisar\'an al menos 30 asignaciones dudosas del conjunto de prueba, seleccionadas por baja confianza, outliers o muestreo aleatorio. La taxonom\'ia final se construir\'a a partir de la inspecci\'on; se comentaran cinco ejemplos concretos. Como no hay verdad de terreno, estos casos se describir\'an como asignaciones dudosas, no como errores supervisados confirmados.
+
+\section{Implementaci\'on}
+El pipeline est\'a implementado en Python y se organiza en extracci\'on, curaci\'on, preprocesamiento, entrenamiento, evaluaci\'on, an\'alisis temporal y generaci\'on de figuras. El archivo de configuraci\'on fija fechas, consultas, semilla, hiperpar\'ametros y versiones de dependencias. El comando de reproducci\'on previsto es:
+\begin{verbatim}
+python run_all.py --stage all
+\end{verbatim}
+Las claves de API se manejan como variables de entorno y no se suben al repositorio. El manifiesto de datos registrar\'a fecha UTC de extracci\'on, cantidad por fuente, idioma, a\~no, duplicados y particiones.
+
+\input{generated_results.tex}
+
+\section{Limitaciones y amenazas a la validez}
+La cobertura de OpenAlex y arXiv es desigual y no representa toda la literatura. La restricción al inglés introduce sesgo lingü\'istico. Los res\'umenes tienen extensiones y niveles de detalle variables, y no sustituyen el texto completo. La deduplicaci\'on no resuelve todas las diferencias de versiones. El a\~no 2026 es parcial. Cv/NPMI no miden por s\'i solos interpretabilidad; la frecuencia relativa no equivale a impacto ni novedad. UMAP, HDBSCAN y los embeddings pueden introducir sensibilidad y outliers. La estabilidad basada en Jaccard depende del n\'umero de t\'erminos principales y no captura todas las similitudes sem\'anticas. Finalmente, cinco semillas reducen la potencia de las pruebas estad\'isticas.
+
+\section{Conclusiones y trabajo futuro}
+\textbf{PENDIENTE:} responder la pregunta con base en las tablas, sin asumir superioridad de un modelo. El trabajo futuro puede ampliar el corpus multiling\'ue, aumentar el n\'umero de semillas, comparar modelos din\'amicos probabil\'isticos y evaluar etiquetas mediante anotaci\'on humana m\'as amplia.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

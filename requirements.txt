@@ -1,0 +1,19 @@
+# Entorno de referencia: Python 3.11. Las versiones quedan fijadas para reproducibilidad.
+numpy==2.2.2
+pandas==2.2.3
+scipy==1.15.1
+scikit-learn==1.6.1
+gensim==4.4.0
+matplotlib==3.10.0
+requests==2.32.3
+PyYAML==6.0.2
+langdetect==1.0.9
+feedparser==6.0.11
+joblib==1.4.2
+statsmodels==0.14.4
+umap-learn==0.5.7
+hdbscan==0.8.40
+bertopic==0.17.3
+sentence-transformers==3.4.1
+transformers==4.48.3
+# Instalar PyTorch según CPU/GPU desde https://pytorch.org/get-started/locally/.

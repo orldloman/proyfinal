@@ -1,0 +1,91 @@
+project:
+  title: "Evolución temporal y estabilidad de temas en la literatura científica sobre Procesamiento de Lenguaje Natural (2020–2026)"
+  start_date: "2020-01-01"
+  end_date: "2026-11-24"
+  years: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  seed: 2026
+  pilot_size: 100
+  target_per_year: 150
+  language_main: "en"
+  min_documents_per_year: 6
+
+collection:
+  openalex_queries:
+    - "natural language processing"
+    - "computational linguistics"
+    - "text mining"
+    - "language models"
+    - "information extraction"
+    - "machine translation"
+  openalex_pages_per_query_year: 2
+  per_page: 100
+  arxiv_categories: ["cs.CL"]
+  arxiv_max_results_per_year: 300
+  arxiv_delay_seconds: 3.0
+  request_timeout_seconds: 45
+  max_retries: 5
+
+preprocessing:
+  min_token_length: 2
+  max_features: 30000
+  min_df: 2
+  max_df: 0.85
+  ngram_min: 1
+  ngram_max: 1
+  extra_stopwords:
+    - "using"
+    - "used"
+    - "use"
+    - "based"
+    - "approach"
+    - "approaches"
+    - "method"
+    - "methods"
+    - "paper"
+    - "study"
+    - "studies"
+    - "result"
+    - "results"
+    - "propose"
+    - "proposed"
+    - "show"
+    - "shows"
+    - "also"
+    - "may"
+    - "can"
+    - "could"
+    - "well"
+    - "new"
+
+experiment:
+  seeds: [13, 21, 42, 87, 2026]
+  n_topics: 10
+  sensitivity_n_topics: [8, 10, 12]
+  bertopic_min_topic_size: 10
+  sensitivity_min_topic_size: [5, 10, 15]
+  top_n_words: 15
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  umap:
+    n_neighbors: 15
+    n_components: 5
+    min_dist: 0.0
+    metric: "cosine"
+  hdbscan:
+    min_samples: 1
+    metric: "euclidean"
+  validation_fraction: 0.15
+  test_fraction: 0.15
+  max_iter_lda: 30
+  max_iter_nmf: 400
+  run_sensitivity: true
+  bootstrap_iterations: 0
+
+analysis:
+  trend_complete_years: [2020, 2021, 2022, 2023, 2024, 2025]
+  partial_year: 2026
+  min_documents_per_topic_year: 3
+  audit_size: 30
+  audit_groups:
+    low_confidence: 10
+    outlier_or_weak: 10
+    random_review: 10

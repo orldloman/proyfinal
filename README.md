@@ -121,29 +121,3 @@ Para abrir el notebook:
 jupyter notebook notebooks/01_pipeline_p13.ipynb
 ```
 
-La extracción puede tardar y dependerá de límites de servicio, respuesta de las API y conectividad. arXiv recomienda espaciar las consultas; el script espera 3 segundos entre años.
-
-## 7. Archivos generados
-
-- `data/raw/openalex_raw.csv`, `data/raw/arxiv_raw.csv`: resultados originales de las API.
-- `data/processed/corpus_all_languages.csv`: corpus tras filtros para todos los idiomas detectados.
-- `data/processed/corpus_main.csv`: corpus balanceado en el idioma principal.
-- `data/processed/pilot_100.csv`: muestra piloto estratificada de hasta 100 registros.
-- `data/processed/train.csv`, `validation.csv`, `test.csv`: particiones disjuntas.
-- `data/processed/data_manifest.json`: fecha UTC, número de registros, distribuciones y parámetros de extracción.
-- `results/validation_metrics_by_seed.csv`, `stability_by_seed.csv`, `statistical_tests_*.csv`, `sensitivity_validation.csv`.
-- `results/test_metrics_once.csv`, `temporal_frequency_*.csv`, `bertopic_topics_over_time.csv`, `emerging_topic_candidates.csv`.
-- `results/error_audit_30_to_review.csv`, `topic_interpretability_review.csv`: formatos de revisión humana.
-- `results/figures/`: figuras regeneradas por código.
-
-## 8. Qué falta para que la entrega sea final
-
-1. Ejecutar la descarga en un entorno con internet y conservar el manifiesto de extracción.
-2. Verificar manualmente la pertinencia de una muestra de los registros y anotar exclusiones.
-3. Ejecutar validation, revisar sensibilidad y congelar hiperparámetros.
-4. Ejecutar test una sola vez.
-5. Completar las auditorías humanas (30 casos y evaluación de tópicos), taxonomía y cinco ejemplos comentados.
-6. Sustituir los campos `PENDIENTE` de `docs/articulo_LNCS.tex` por resultados medidos, compilar, verificar que no exceda 10 páginas y comprobar que los números coincidan con CSV.
-7. Grabar la demostración con una entrada nueva, confirmar las contribuciones y completar la bitácora real del equipo.
-
-**No suban el manuscrito marcado como borrador como si fuera el artículo final.**
